@@ -1621,12 +1621,16 @@ setMethod(
             value[[k]] <- factor(value[[k]], levels = levels, ordered = is_ordered)
             spdl::trace("[tiledb_array] '[<-' releveled column {} {}", k, is_ordered)
             ase <- tiledb_array_schema_evolution()
-            if (!tiledb_array_is_open(x)) {
+            was_closed <- !tiledb_array_is_open(x)
+            if (was_closed) {
               arr <- tiledb_array_open(x)
             } else {
               arr <- x
             }
             ase <- tiledb_array_schema_evolution_extend_enumeration(ase, arr, allnames[k], added_enums)
+            if (was_closed) {
+              tiledb_array_close(arr)
+            }
             tiledb::tiledb_array_schema_evolution_array_evolve(ase, uri)
             value[[k]] <- factor(value[[k]], levels = unique(c(dictionary, added_enums)), ordered = is.ordered(value[[k]]))
 
